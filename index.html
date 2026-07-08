@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Calculator</title>
+
+    <style>
+        :root {
+            --primary-color: #E5CB90;
+            --secondary-color: #FFF3C8;
+            --tertiary-color: #34A99D;
+            --quaternary-color: #458393;
+            --text-color: #333;
+            --surface: rgba(255, 255, 255, 0.85);
+            --shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
+            --radius: 28px;
+            --max-width: 520px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: var(--text-color);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: grid;
+            place-items: center;
+            padding: 32px;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 900px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 36px;
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: clamp(2.4rem, 3vw, 3rem);
+            letter-spacing: -0.04em;
+        }
+
+        .header p {
+            margin: 12px auto 0;
+            max-width: 660px;
+            color: #4a4a4a;
+            line-height: 1.65;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: minmax(280px, 1fr) 320px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .form-panel,
+        .result-panel {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            padding: 26px;
+            border: 1px solid rgba(69, 131, 147, 0.16);
+        }
+
+        form {
+            display: grid;
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #4d4d4d;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 18px;
+            padding: 16px 18px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        input,
+        select {
+            background: rgba(255, 255, 255, 0.95);
+            outline: 1px solid rgba(69, 131, 147, 0.18);
+            transition: outline-color 0.2s ease, transform 0.2s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline-color: var(--quaternary-color);
+            transform: translateY(-1px);
+        }
+
+        button {
+            background: var(--quaternary-color);
+            color: #fff;
+            cursor: pointer;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        button:hover {
+            background: #356c73;
+            transform: translateY(-2px);
+        }
+
+        #resultCard {
+            min-height: 240px;
+            padding: 26px;
+            border-radius: 24px;
+            color: #fff;
+            display: grid;
+            gap: 16px;
+            justify-content: center;
+            align-content: center;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+            transition: transform 0.24s ease, opacity 0.24s ease;
+            opacity: 0.05;
+            transform: translateY(12px);
+        }
+
+        #resultCard.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #resultCard h2 {
+            margin: 0 0 10px;
+            font-size: 1.7rem;
+        }
+
+        #resultCard p {
+            margin: 10px 0 0;
+            line-height: 1.65;
+        }
+
+        #resultCard.normal { background: #5d8ef8; }
+        #resultCard.overweight { background: #ff9c42; }
+        #resultCard.underweight { background: #7a6ff8; }
+        #resultCard.obese { background: #ec5f59; }
+
+        @media (max-width: 900px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 16px; }
+            .app-shell {
+                padding: 24px;
+                border-radius: 22px;
+            }
+            .header h1 { font-size: 2.3rem; }
+            input, select, button {
+                padding: 14px 16px;
+                font-size: 0.98rem;
+            }
+            .form-panel, .result-panel { padding: 20px; }
+            #resultCard { min-height: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="header">
+            <h1>BMI Calculator</h1>
+            <p>Enter your details to see your BMI and category. The result card changes color for normal and overweight status.</p>
+        </header>
+
+        <div class="content-grid">
+            <div class="form-panel">
+                <form id="bmiForm">
+                    <div>
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" placeholder="Jane Doe" required>
+                    </div>
+                    <div>
+                        <label for="age">Age</label>
+                        <input type="number" id="age" min="1" max="120" placeholder="25" required>
+                    </div>
+                    <div>
+                        <label for="sex">Sex</label>
+                        <select id="sex" required>
+                            <option value="">Select</option>
+                            <option value="Female">Female</option>
+                            <option value="Male">Male</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="weight">Weight (kg)</label>
+                        <input type="number" id="weight" min="1" placeholder="70" required>
+                    </div>
+                    <div>
+                        <label for="height">Height (cm)</label>
+                        <input type="number" id="height" min="1" placeholder="170" required>
+                    </div>
+
+                    <button type="submit">Check My BMI</button>
+                    <button type="button" id="clearButton">Clear</button>
+                </form>
+            </div>
+
+            <div class="result-panel">
+                <h2>Your Result</h2>
+                 <p>Submit the form to see your BMI in this dedicated area.</p>
+                <section id="resultCard">
+                    
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('bmiForm');
+        const resultCard = document.getElementById('resultCard');
+        const requiredFields = ['name', 'weight', 'height'];
+        const submissions = [];
+
+          const googleScriptURL = "https://script.google.com/macros/s/AKfycbyHRF3cPQ_WBmN2llJzFG8VaLTfg_r3rT3p0tLN4LvCCsIV05KI13nTmqbphUkUbQ6W/exec";
+
+        function showResult(name, bmi, category, message, color) {
+            resultCard.className = '';
+            resultCard.style.background = color;
+            resultCard.classList.add('visible');
+            resultCard.innerHTML = `
+                <h2>${name}, your BMI is ${bmi}</h2>
+                <p>${message}</p>
+                <p><strong>Category:</strong> ${category}</p>
+            `;
+        }
+
+        function recordSubmission(data) {
+            submissions.push(data);
+            console.log('Local BMI submission recorded:', data);
+        }
+
+        const clearButton = document.getElementById('clearButton');
+
+        clearButton.addEventListener('click', () => {
+            form.reset();
+            resultCard.className = '';
+            resultCard.style.background = '';
+            resultCard.innerHTML = '<p>Submit the form to see your BMI in this dedicated area.</p>';
+        });
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const weight = parseFloat(document.getElementById('weight').value);
+            const heightCm = parseFloat(document.getElementById('height').value);
+            const sex = document.getElementById('sex').value;
+            const age = parseInt(document.getElementById('age').value, 10);
+
+            let invalidCount = 0;
+            requiredFields.forEach((fieldId) => {
+                const field = document.getElementById(fieldId);
+                if (!field || !field.value.trim()) {
+                    invalidCount += 1;
+                }
+            });
+
+            if (invalidCount > 0 || isNaN(weight) || isNaN(heightCm) || weight <= 0 || heightCm <= 0) {
+                alert('Please fill out all fields with valid values.');
+                return;
+            }
+
+            const heightM = heightCm / 100;
+            const bmi = +(weight / (heightM * heightM)).toFixed(1);
+
+            let category = '';
+            let message = '';
+            let color = '';
+
+            switch (true) {
+                case bmi < 18.5:
+                    category = 'Underweight';
+                    color = '#5DADE2';
+                    message = 'Consider a balanced, calorie-sufficient diet.';
+                    break;
+                case bmi < 25:
+                    category = 'Normal';
+                    color = '#58D68D';
+                    message = 'Great! Keep up your healthy habits.';
+                    break;
+                case bmi < 30:
+                    category = 'Overweight';
+                    color = '#F5B041';
+                    message = 'Consider more physical activity and mindful eating.';
+                    break;
+                default:
+                    category = 'Obese';
+                    color = '#EC7063';
+                    message = 'We recommend consulting a healthcare provider.';
+            }
+
+            // Show UI Result
+            showResult(name, bmi, category, message, color);
+            
+            // Save to local array
+            recordSubmission({ name, weight, heightCm, bmi, category });
+
+            // --- SEND TO GOOGLE SHEETS ---
+            let sheetsPayload = {
+                timestamp: new Date().toLocaleString(),
+                name: name,
+                age: age,
+                sex: sex,
+                weight: weight,
+                height: heightCm,
+                bmi: bmi,
+                category: category
+            };
+
+            fetch(googleScriptURL, {
+                method: "POST",
+                body: JSON.stringify(sheetsPayload),
+                mode: "no-cors"
+            })
+            .then(() => console.log("BMI entry successfully tracked on Google Sheet backend."))
+            .catch(err => console.error("Sheets sync failed: ", err));
+        });
+    </script>
+</body>
+</html>
